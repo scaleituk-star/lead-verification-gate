@@ -2,7 +2,7 @@
 """Labelled benchmark: 16 fictional leads, expected verdict each.
 
 All names, businesses and domains are fictional. Runs offline so the
-score is deterministic. Exit 0 only if every case matches its label.
+score is deterministic. Offline scoring cannot reach a live-verified verdict, so strong cases are labelled plausible-unverified-live. Exit 0 only if every case matches its label.
 """
 import sys
 from pathlib import Path
@@ -19,7 +19,7 @@ TEMPLATE = (
 )
 
 CASES = [
-    ("genuine", "local retailer, company email, specific need, call offered", {
+    ("plausible-unverified-live", "local retailer, company email, specific need, call offered", {
         "name": "Amelia Hart", "role": "Owner", "business": "Hart Homeware Ltd",
         "email": "amelia@harthomeware.example.co.uk", "phone": "07123456789",
         "website": "https://harthomeware.example.co.uk",
@@ -28,7 +28,7 @@ CASES = [
                    "Stafford town centre. Happy to talk this week, call me "
                    "after 10. Budget around £1,500 to start.",
         "budget": "£1,500"}, []),
-    ("genuine", "clinic, matching domain, profile supplied", {
+    ("plausible-unverified-live", "clinic, matching domain, profile supplied", {
         "name": "Daniel Osei", "role": "Practice Manager",
         "business": "Northgate Dental", "email": "daniel@northgatedental.example.co.uk",
         "phone": "+44 1782 555010", "website": "https://northgatedental.example.co.uk",
@@ -37,7 +37,7 @@ CASES = [
                    "the new hygienist starts. We are in Newcastle-under-Lyme. "
                    "Can we book a call Thursday morning to walk through it?",
         "budget": "£900"}, []),
-    ("genuine", "trades firm, plain specific message", {
+    ("plausible-unverified-live", "trades firm, plain specific message", {
         "name": "Priya Shah", "role": "Director", "business": "Shah Roofing Ltd",
         "email": "priya@shahroofing.example.co.uk", "phone": "07890123456",
         "website": "https://shahroofing.example.co.uk",
@@ -46,7 +46,7 @@ CASES = [
                    "old hours. We sell repairs and full re-roofs. Visit us "
                    "or call, whichever suits. Looking at £600 to £1,000.",
         "budget": "£800"}, []),
-    ("genuine", "ecommerce seller with order problem detail", {
+    ("plausible-unverified-live", "ecommerce seller with order problem detail", {
         "name": "Tom Weaver", "role": "Founder", "business": "Weaver Outdoor",
         "email": "tom@weaveroutdoor.example.com", "phone": "+447700900123",
         "website": "https://weaveroutdoor.example.com",
@@ -56,7 +56,7 @@ CASES = [
                    "Based in Buxton. Happy to talk and share screen. "
                    "Budget £1,200 for the fix and setup.",
         "budget": "£1,200"}, []),
-    ("unverified", "sole trader, free email, specific but no website", {
+    ("plausible-unverified-live", "sole trader, free email, specific but no website", {
         "name": "Grace Nolan", "role": "Owner", "business": "Grace Nolan Beauty",
         "email": "gracenolanbeauty@gmail.com", "phone": "07555111222",
         "message": "I run a beauty room from home in Stone and want a simple "
@@ -126,7 +126,7 @@ CASES = [
                    "recommended. We have a budget of $6,000 per month for "
                    "your services. Send bank details for upfront payment. "
                    "Awaiting your positive response.", "budget": "$6,000"}, []),
-    ("genuine", "returning style enquiry, history present, no match", {
+    ("plausible-unverified-live", "returning style enquiry, history present, no match", {
         "name": "Megan Cole", "role": "Owner", "business": "Cole Bakery",
         "email": "megan@colebakery.example.co.uk", "phone": "07987654321",
         "website": "https://colebakery.example.co.uk",
