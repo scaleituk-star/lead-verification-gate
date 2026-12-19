@@ -1,36 +1,30 @@
 # Lead Fraud and Buyer Verification Gate
 
-**Honest limits first.** This tool cannot prove a buyer is real. It
-gathers public evidence about the claimed business and scores it.
-Live checks can fail, registries can be wrong, a real sole trader can
-look thin, and a determined fraudster can register a domain, wait, and
-build a website that passes. The verdict decides how you spend your
-own time and what you send. It is never proof, never an accusation,
-and synthetic calibration numbers in this package are not real-inbox
-accuracy. If that is not good enough for your decision, do not use it
-for that decision.
+Check an inbound business lead against live public evidence before
+anyone spends time on it or sends a proposal. The result is a
+scored verdict with the evidence behind every point, tied to a
+clear next step.
 
-Version 2 exists because version 1 failed its own council review:
-offline scoring alone cannot verify a buyer, an 83-domain disposable
-list is a toy, and polite ESL phrasing was being scored as template
-evidence. Version 2.1 closed the next council gap: an established
-domain typed into a form used to be enough for genuine. Version
-2.2 closes the fatal flaw in that fix: a phone number copied off
-the real business website used to bind the sender, and a supplied
-Authentication-Results header was trusted at face value. Neither
-binds now. Genuine needs proof of control, not proof of reading.
-Version 2.2.1 tightens the remaining edges: agreement history,
-callback wording and delegated SPF mechanisms.
+**Limits.** No check can prove a buyer is real. Live sources can
+fail, registries can be wrong, a real sole trader can look thin,
+and a determined fraudster can build a convincing presence. Use the
+verdict to decide how to spend your time and what to send. It is
+decision support, not proof and not an accusation.
 
 ## How it works
 
 Live verification is **on by default**. A lead is only called
 `genuine` with at least **two independent live-verified signal
-families** and at least one **sender-binding signal** tying this
-sender to that business:
+families** and at least one **sender-binding signal**. Sender binding means proof
+that this sender controls a channel belonging to the claimed
+business, not merely that they can name it:
 
 - aligned **DMARC pass** in the topmost Authentication-Results
-  header, from an authserv-id **you** configured as trusted
+  header. DMARC is the email policy that ties a message to its
+  domain; aligned means the checked domain matches the visible
+  From domain. The header must come from an authserv-id, the
+  identifier of the mail server that ran the check, that **you**
+  configured as trusted
   (`--trusted-authserv-id mx.google.com`, or the
   `LEAD_GATE_TRUSTED_AUTHSERV_IDS` environment variable), with the
   `.eml` taken from your own mailbox. A supplied header from any
@@ -67,16 +61,23 @@ never verified. All live checks share one total time budget,
 
 Live sources, public, no account or key needed:
 
-- **RDAP domain age** via rdap.org, Nominet for .uk domains
-- **DNS over HTTPS** (Cloudflare, Google fallback): MX, null MX, SPF, DMARC
+- **Domain age** via RDAP, the public domain registration lookup
+  protocol (rdap.org, Nominet for .uk domains)
+- **Mail DNS records** over HTTPS (Cloudflare, Google fallback):
+  MX (where mail is delivered), null MX (domain accepts no mail),
+  SPF (which servers may send for the domain) and DMARC (what to do
+  when a message fails those checks)
 - **Website fetch**: business name, phone and location content match
   (consistency only), parked or placeholder detection, behind an
-  SSRF guard: http/https only, standard ports, no credentials, and
+  SSRF guard (protection against tricking the checker into fetching
+  internal addresses): http/https only, standard ports, no credentials, and
   every resolved address must be public, so private, loopback and
   link-local targets are blocked before any fetch, redirects are
   capped at 5 and re-validated at every hop
-- **crt.sh** first certificate date, **Wayback CDX** first capture
-- **Email headers** from a supplied `.eml`: SPF, DKIM and DMARC
+- **crt.sh** first TLS certificate date and **Wayback CDX** first
+  archived capture, both showing how long the site has existed
+- **Email headers** from a supplied `.eml`: SPF, DKIM (the
+  cryptographic signature on a message) and DMARC
   alignment, From against Reply-To and Return-Path
 - Optional **Companies House** search, only with your own key in
   `COMPANIES_HOUSE_API_KEY`
@@ -112,7 +113,7 @@ legitimate and scores zero. Polite ESL phrasing scores zero.
 ## Quick start
 
 ```bash
-git clone <repository-url> lead-verification-gate
+git clone https://github.com/scaleituk-star/lead-verification-gate.git
 cd lead-verification-gate
 
 # Live verification, the default
@@ -168,7 +169,7 @@ Fraud-risk always requires at least one strong signal. A pile of weak
 signals is unverified, never fraud. Weights in
 [docs/SCORING.md](docs/SCORING.md), calibration in
 [docs/CALIBRATION.md](docs/CALIBRATION.md), safety in
-[docs/SAFETY.md](docs/SAFETY.md), honest comparison with paid tools in
+[docs/SAFETY.md](docs/SAFETY.md), comparison with paid tools in
 [docs/NOVELTY.md](docs/NOVELTY.md).
 
 ## Use as an agent skill

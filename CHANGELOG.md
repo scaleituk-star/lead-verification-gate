@@ -21,7 +21,7 @@
 
 ## 2.2.0
 
-- Council fatal closed: copied public phone no longer binds. A lead
+- Copied public phone no longer binds. A lead
   phone matching the number published on the business website is
   consistency only, never sender-binding, because an impersonator
   copies that number off the real website into the form.
@@ -59,7 +59,7 @@
 
 ## 2.1.0
 
-- Sender-binding floor, council impersonation gap closed. Genuine
+- Sender-binding floor. Genuine
   now requires at least one sender-binding signal on top of two
   independent live families: aligned DMARC pass in the .eml
   headers, the lead phone number published on the business website,
@@ -90,8 +90,7 @@
 
 ## 2.0.0
 
-- Council FAIL on v1 as advanced, rebuilt. Live verification on by
-  default: RDAP domain age (Nominet for .uk), DNS over HTTPS MX, null
+- Live verification on by default: RDAP domain age (Nominet for .uk), DNS over HTTPS MX, null
   MX, SPF and DMARC with Google fallback, website content match and
   parked detection, crt.sh first certificate, Wayback first capture.
   Every failure is unknown at zero points with its source named.
@@ -108,10 +107,9 @@
   unscored. Sole trader and group domain false positives fixed, with
   a dedicated false-positive test suite.
 - Calibration: 200 labelled synthetic adversarial cases, held-out
-  precision and recall per verdict in docs/CALIBRATION.md, honestly
-  labelled synthetic. Output adds confidence, missing evidence and
+  precision and recall per verdict in docs/CALIBRATION.md. Output adds confidence, missing evidence and
   next cheapest step. Optional Companies House module behind the
-  operator's own key. README leads with honest limits.
+  operator's own key.
 
 ## 1.0.0
 
