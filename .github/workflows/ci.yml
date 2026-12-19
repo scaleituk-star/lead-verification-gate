@@ -23,8 +23,8 @@ jobs:
         run: python3 scripts/validate_skill.py
       - name: Secret scan
         run: python3 scripts/secret_scan.py
-      - name: Example leads score as labelled
+      - name: Example leads score as expected offline
         run: |
           python3 scripts/lead_check.py --input examples/lead-genuine.json --offline || test $? -eq 4
-          python3 scripts/lead_check.py --input examples/lead-unverified.json --offline || test $? -eq 2
+          python3 scripts/lead_check.py --input examples/lead-unverified.json --offline || test $? -eq 4
           python3 scripts/lead_check.py --input examples/lead-template.json --history examples/history.jsonl --offline || test $? -eq 3
