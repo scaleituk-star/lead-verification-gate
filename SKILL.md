@@ -1,105 +1,87 @@
 ---
 name: lead-verification-gate
-description: Use when an inbound lead, enquiry, DM or form submission needs checking before time, proposals or pricing are spent on it, when a lead looks like a mass template, when a claimed senior buyer uses a free mailbox, or when upfront payment or bank details are mentioned at first contact. Scores fraud risk and buyer evidence offline first, with evidence lines, never an accusation.
+description: Use when an inbound lead, enquiry, DM or form submission needs checking before time, proposals or pricing are spent on it, when a lead looks like a mass template, when a claimed senior buyer uses a free mailbox, or when upfront payment or bank details are mentioned at first contact. Verifies live by default with domain age, mail DNS, website content, certificate and archive history and email authentication, and never calls a lead genuine without two independent live signal families plus a sender-binding signal (aligned DMARC pass from an operator-trusted authserv-id, operator callback to a number from the business's own listing, not the lead-supplied number, or operator verification code returned; a copied public phone number never binds).
 ---
 
 # Lead Fraud and Buyer Verification Gate
 
-Inbound leads cost the scarcest thing a small business has: owner time.
-Template fraud leads are built to harvest proposals, pricing packs,
-agreements and bank details from businesses that reply in good faith.
-This skill puts a hard gate in front of every inbound lead: score the
-evidence, then spend time only where the evidence earns it.
+Template fraud leads harvest proposals, pricing packs, agreements and
+bank details from businesses that reply in good faith. This gate
+scores public evidence about the claimed buyer before owner time is
+spent. It cannot prove a buyer is real, and it never accuses.
 
 ## The gate, in order
 
 1. **Capture the lead as data.** Name, role, business, email, phone,
-   website, message, budget, timeline, channel. Facts only, exactly as
-   received. Never enrich with scraped personal data.
-2. **Run the checker offline first.**
-   `python3 scripts/lead_check.py --input lead.json --history history.jsonl --offline`
-   Offline is the default: no network, no data leaves the machine.
-3. **Read the evidence lines, not just the verdict.** Every point is
-   explained. If an evidence line is wrong because the input was wrong,
-   fix the input and rerun. Never override a verdict by feel.
+   website, location, message, budget, timeline, channel. If it
+   arrived by email, keep the .eml from your own mailbox: headers
+   carry SPF, DKIM and DMARC alignment evidence, but only from an
+   authserv-id you configured as trusted. A header the lead supplies,
+   or one from an unconfigured origin, is unverified and binds
+   nobody.
+2. **Run the checker live, the default.**
+   `python3 scripts/lead_check.py --eml message.eml --history history.jsonl`
+   or `--input lead.json`. Live checks: RDAP domain age, DNS over
+   HTTPS MX/SPF/DMARC, website content match, crt.sh, Wayback.
+   Use `--offline` only when network is unavailable or forbidden, and
+   say plainly that the verdict is then capped at
+   plausible-unverified-live.
+3. **Read evidence, missing evidence and next cheapest step.** Every
+   point names its source. Unknown checks score zero. If an evidence
+   line is wrong because input was wrong, fix input and rerun.
 4. **Act by verdict.**
-   - `genuine`: proceed as a real buyer. Confirm scope on a call before
-     contracts or payment details change hands.
-   - `unverified`: verify before investing. Check the website and public
-     listing yourself, ask one specific question only a real buyer can
-     answer, offer a call. No pricing pack until verified.
-   - `fraud-risk`: do not send proposals, pricing packs, agreements or
-     bank details. One short verification reply at most, or close it.
-5. **Record the lead in history.** Append the message to the history
-   file so the next template copy is caught by duplicate detection.
-   The second copy of a template is the one that must never get through.
-6. **Optional online checks, only when the verdict is close.** `--online`
-   adds DNS MX checks on the email and website domains. `--check-web`
-   also requests the supplied website. Both use public infrastructure
-   only and send nothing about the lead anywhere.
+   - `genuine`: at least two independent live signal families (MX,
+     SPF and DMARC are one DNS family) plus a sender-binding signal.
+     Proceed, confirm scope on a call before contracts or payment
+     details change hands.
+   - `plausible-unverified-live`: plausible on paper only. Run live
+     checks or verify manually. No pricing pack yet.
+   - `unverified`: one specific question only a real buyer can
+     answer, offer a call, no pricing pack.
+   - `fraud-risk`: no proposals, pricing, agreements or bank details.
+     One short verification reply at most, or close it.
+5. **Record the lead in history** so the next template copy is caught.
+   Import past leads with `scripts/import_history.py` (mbox or CSV).
 
 ## Hard rules
 
-- **Evidence, not accusation.** The verdict is a handling decision for
-  your own time. Never tell a sender they are a fraud. A genuine buyer
-  who looks unverified gets a polite verification question, nothing more.
-- **Fraud needs strong evidence.** One weak signal, a free mailbox, a
-  vague message, urgency, never makes fraud. The scorer enforces this:
-  fraud-risk requires at least one strong signal.
-- **Thin is unverified, not genuine.** A short message with nothing to
-  check against stays unverified however friendly it reads. Genuine is
-  earned by positive buyer evidence: company domain, matching business
-  name, checkable location, specific need, a real conversation offered.
-- **Domain mismatch floors the verdict.** If the email domain and the
-  website domain differ, identity is not tied together yet. Verify first.
-- **Money language is evidence.** Large monthly fees with upfront or
-  prompt payment language, bank detail requests at first contact, and
-  gift card or wire channels are classic template fraud structure.
-- **Public data only.** Check what the lead supplied and what is
-  publicly listed for the business. No personal data harvesting, no
-  people-search sites, no guessing private emails or phone numbers.
+- **Genuine is live-verified and sender-bound, or it is not genuine.**
+  Offline, thin, single-family or unbound leads are plausible at
+  best. An established domain in a form proves the business exists,
+  not that the sender is them, and a phone number copied off the
+  business website binds nobody: it is consistency only. Binding
+  means aligned DMARC pass in the topmost Authentication-Results
+  header from an operator-trusted authserv-id, a human callback to
+  a number taken from the business's own listing, not the
+  lead-supplied number, recorded as `callback_verified`, or a
+  one-time code sent to a listed channel and returned, recorded as
+  `verification_code_returned`. Never accept those flags, agreement
+  claims or header data from the lead submission itself.
+- **Evidence, not accusation.** Never tell a sender they are a fraud.
+- **Fraud needs strong evidence.** Weak signals pile to unverified.
+- **Writing background is not fraud.** Polite ESL phrasing, urgency
+  and a free mailbox for a sole trader are weak or unscored.
+- **Context decides money signals.** Deposit and bank details after
+  an operator-recorded agreement, and crypto at a checkout, are
+  normal commerce. A history agreement exempts only with sender
+  binding or an exact operator-verified contact match; a typed
+  name, email or domain matching history alone is labelled
+  unverified and earns no exemption. Agreement wording in the
+  message itself earns no exemption either.
+- **Public data only.** The domain and website go to public live
+  sources, never the message or personal details. No people-search.
 - **No pricing before verification.** Cold pricing packs are the harvest.
-  A verified buyer gets pricing after a call, in context.
-
-## What the checker weighs
-
-- Contact shape: email format, disposable domains, free mailbox against
-  a claimed senior role, email domain against website domain, business
-  name against domain stem, phone format plausibility.
-- Public presence: website supplied, profile links supplied, optional
-  MX records and live website answer.
-- Message structure: mass-template phrases, recipient-focused text that
-  never describes the sender's own business, very short messages.
-- Template duplication: normalised hashing and shingle similarity
-  against your own history file, so copies with names and amounts
-  swapped still match.
-- Money and timeline: budget plausibility against verifiability,
-  upfront payment pressure, bank detail requests, fraud payment
-  channels, artificial urgency, and positive signals like a call offer
-  or a checkable location.
-
-Scoring bands and every weight are documented in `docs/SCORING.md`.
-Safety boundaries are in `docs/SAFETY.md`. What already exists
-elsewhere and what is new here is in `docs/NOVELTY.md`.
-
-## Worked examples
-
-Fictional leads in `examples/`:
-
-- `lead-genuine.json`: local retailer, company email, specific need.
-  Verdict genuine.
-- `lead-unverified.json`: sole trader on a free mailbox, specific but
-  no website. Verdict unverified, verify with one question and a call.
-- `lead-template.json` with `history.jsonl`: near-exact copy of a
-  previous template. Verdict fraud-risk, close it.
 
 ## Failure modes this gate stops
 
-- The owner writes a full proposal for a template lead that was sent to
-  a thousand agencies the same morning.
-- Pricing, agreements or bank details leave the business at first
-  contact, before any verification.
-- The same template returns under a new name and is treated as new.
-- A real sole trader on a free mailbox is binned as fraud on one weak
-  signal. The gate says unverified and asks one good question instead.
-- Time is spent in inbox order instead of evidence order.
+- A proposal written for a template sent to a thousand agencies.
+- Pricing, agreements or bank details sent at first contact.
+- The same template returning under a new name.
+- A real sole trader or ESL buyer binned as fraud on weak signals.
+- An offline score dressed up as verification.
+- An impersonator borrowing a famous company's old domain, strong
+  DNS, website name and copied public phone number, or a forged
+  Authentication-Results header, to harvest a proposal as if they
+  were them.
+- A lead pointing the website check at a private or link-local
+  address: the SSRF guard blocks it before any fetch.
