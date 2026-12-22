@@ -319,7 +319,7 @@ class TestBatchAndImport(unittest.TestCase):
 
 
 class TestSenderBindingFloor(unittest.TestCase):
-    """Council gaps: impersonation, family counting, weak policies."""
+    """Regression cases: impersonation, family counting, weak policies."""
 
     def test_impersonation_established_domain_form_only_not_genuine(self):
         # Anyone can type a famous broadcaster's domain into a form.
@@ -472,8 +472,8 @@ class TestSenderBindingFloor(unittest.TestCase):
         self.assertEqual(lead["business"], "BBC")
 
 
-class TestCouncilV22(unittest.TestCase):
-    """v2.2.0 council fatal: copied public phone, forged headers,
+class TestSenderBindingRegressions(unittest.TestCase):
+    """Copied public phone, forged headers,
     agreement claims, SSRF, broad SPF, DMARC sp=none."""
 
     def test_copied_public_phone_regression_not_genuine(self):
