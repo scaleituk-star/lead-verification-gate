@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lead-verification-gate"
+version = "2.3.0"
+description = "Check an inbound business lead against live public evidence before anyone replies"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Raj Shekhar Parmar, Scale IT UK Ltd" }]
+keywords = ["lead-verification", "fraud-detection", "email-verification", "dmarc", "ai-agents"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.scripts]
+lead-gate = "lead_verification_gate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/scaleituk-star/lead-verification-gate"
+
+[tool.setuptools]
+packages = ["lead_verification_gate"]
+
+[tool.setuptools.package-data]
+lead_verification_gate = ["data/*.txt", "data/*.md"]

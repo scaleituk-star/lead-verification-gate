@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.3.0
+
+- Installable package: `pip install .` provides the `lead-gate`
+  console command and `python3 -m lead_verification_gate`, with the
+  disposable domain dataset bundled as package data. The engine moved
+  into `lead_verification_gate/lead_check.py`;
+  `scripts/lead_check.py` remains as a compatibility shim.
+- One-command demo: `lead-gate demo` scores three fictional leads
+  offline and states the offline ceiling, plausible-unverified-live
+  at best, in the output.
+- Webhook server: `lead-gate serve` with `POST /lead`, `GET /health`,
+  optional `LEAD_GATE_WEBHOOK_TOKEN` header check, body size limit,
+  and operator-only fields stripped from every submission.
+- CSV batch HTML report: `--batch-csv leads.csv --html-report
+  report.html` writes a standalone report with verdict summary,
+  evidence and next step per lead. Sample input in
+  `examples/leads.csv`.
+- Integration recipes in `docs/INTEGRATIONS.md` with importable
+  `examples/n8n-workflow.json` and `examples/make-scenario.json`,
+  plus a Zapier recipe. All route by verdict, never by score alone.
+
 ## 2.2.1
 
 - Agreement history tightened: a history entry with
@@ -115,7 +136,7 @@
 
 - Initial release. Offline-first lead scoring with evidence lines and a
   genuine, unverified or fraud-risk handling verdict.
-- Template duplicate detection by normalised hashing and shingle
+- Copied-message detection by normalised hashing and shingle
   similarity against a local history file.
 - Optional public checks: DNS MX via stdlib query or dnspython when
   present, website existence on request. Offline is the default.

@@ -1,4 +1,4 @@
-# Lead Fraud and Buyer Verification Gate
+# Lead Verification Gate
 
 Check an inbound business lead against live public evidence before
 anyone spends time on it or sends a proposal. The result is a
@@ -94,7 +94,7 @@ and the verdict caps at plausible.
 Offline evidence still runs in both modes: a bundled snapshot of
 **111,622 disposable email domains** (MIT list, credit in
 `data/README.md`, refresh with `scripts/update_disposable.py`),
-template duplication against your own history, contact shape, and
+copied-message detection against your own history, contact shape, and
 context-aware money signals. A deposit or bank details after an
 operator-recorded agreement is normal commerce and scores zero:
 either `agreement_signed` set by the operator on the current lead
@@ -106,15 +106,38 @@ typed business name, email or domain matching history alone is
 labelled unverified and earns no exemption: an impersonator copies
 all three from a public listing. Agreement wording inside the
 message itself, "as agreed", "contract signed", earns no exemption
-either: that is what a template lead writes before asking for bank
+either: that is what a copied-message lead writes before asking for bank
 details. Crypto at a checkout is
 legitimate and scores zero. Polite ESL phrasing scores zero.
 
 ## Quick start
 
+Install it and run the demo, one command each:
+
+```bash
+pip install git+https://github.com/scaleituk-star/lead-verification-gate.git
+lead-gate demo
+```
+
+The demo scores three fictional leads offline, so the best verdict
+shown is `plausible-unverified-live`: offline can never verify a
+buyer, genuine needs live checks plus sender binding. Then check a
+real lead, serve the webhook, or batch a spreadsheet:
+
+```bash
+lead-gate --input lead.json
+lead-gate serve --port 8790 --history history.jsonl
+lead-gate --batch-csv leads.csv --html-report report.html
+```
+
+Recipes for n8n, Make and Zapier, with importable workflow files, are
+in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). From a clone, every
+command also works without installing:
+
 ```bash
 git clone https://github.com/scaleituk-star/lead-verification-gate.git
 cd lead-verification-gate
+python3 scripts/demo.py
 
 # Live verification, the default
 python3 scripts/lead_check.py --input examples/lead-genuine.json
@@ -126,8 +149,9 @@ python3 scripts/lead_check.py --eml message.eml --history history.jsonl \
 # Offline only, verdict capped at plausible-unverified-live
 python3 scripts/lead_check.py --input examples/lead-genuine.json --offline
 
-# Batch a CSV of leads, one verdict JSON per line
-python3 scripts/lead_check.py --batch-csv leads.csv --history history.jsonl
+# Batch a CSV of leads, one verdict JSON per line, plus an HTML report
+python3 scripts/lead_check.py --batch-csv examples/leads.csv --offline \
+  --html-report report.html
 
 # Build history from your inbox export or a spreadsheet
 python3 scripts/import_history.py --mbox inbox.mbox --out history.jsonl
@@ -136,7 +160,7 @@ python3 scripts/import_history.py --csv leads.csv --append history.jsonl
 # Refresh the disposable domain snapshot
 python3 scripts/update_disposable.py
 
-# Webhook example for form submissions
+# Webhook server for form submissions (POST /lead, GET /health)
 python3 examples/webhook_handler.py --port 8790
 
 # Verify the package itself
@@ -163,7 +187,7 @@ improve the verdict.
 | `genuine` | Low risk, at least 2 live signal families, plus a sender-binding signal | Proceed, confirm scope on a call |
 | `plausible-unverified-live` | Plausible on paper, live proof missing | Run live checks or verify manually before pricing |
 | `unverified` | Thin, mismatched or weak-signal lead | One specific question, offer a call, no pricing pack yet |
-| `fraud-risk` | Strong combined template or fraud evidence | No proposal, pricing or bank details. Close it or one verification reply |
+| `fraud-risk` | Strong combined copied-message or fraud evidence | No proposal, pricing or bank details. Close it or one verification reply |
 
 Fraud-risk always requires at least one strong signal. A pile of weak
 signals is unverified, never fraud. Weights in
