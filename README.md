@@ -206,5 +206,5 @@ Codex, Muse and generic). Install with
 
 ## Licence
 
-MIT. Copyright (c) 2026 Raj Shekhar Parmar, Scale IT UK Ltd.
+MIT. Copyright (c) 2026 Scale IT UK Ltd.
 Disposable domain dataset MIT, credit in `data/README.md`.

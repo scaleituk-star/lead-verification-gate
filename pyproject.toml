@@ -9,7 +9,7 @@ description = "Check an inbound business lead against live public evidence befor
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Raj Shekhar Parmar, Scale IT UK Ltd" }]
+authors = [{ name = "Scale IT UK Ltd" }]
 keywords = ["lead-verification", "fraud-detection", "email-verification", "dmarc", "ai-agents"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
