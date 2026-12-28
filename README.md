@@ -5,6 +5,8 @@ anyone spends time on it or sends a proposal. The result is a
 scored verdict with the evidence behind every point, tied to a
 clear next step.
 
+![Lead Verification Gate demo with offline ceiling stated](assets/demo.gif)
+
 **Limits.** No check can prove a buyer is real. Live sources can
 fail, registries can be wrong, a real sole trader can look thin,
 and a determined fraudster can build a convincing presence. Use the
