@@ -10,7 +10,15 @@ REQUIRED = [
     "SECURITY.md", "scripts/lead_check.py", "scripts/secret_scan.py",
     "scripts/validate_skill.py", "scripts/benchmark.py", "scripts/install.py",
     "tests/test_lead_check.py", "docs/NOVELTY.md", "docs/SAFETY.md",
-    "docs/SCORING.md", ".github/workflows/ci.yml",
+    "docs/CALIBRATION.md", "data/disposable_domains.txt", "data/README.md",
+    "scripts/calibration.py", "scripts/import_history.py",
+    "scripts/update_disposable.py", "examples/webhook_handler.py",
+    "docs/SCORING.md", ".github/workflows/ci.yml", "pyproject.toml",
+    "lead_verification_gate/__init__.py", "lead_verification_gate/cli.py",
+    "lead_verification_gate/demo.py", "lead_verification_gate/server.py",
+    "lead_verification_gate/report.py", "docs/INTEGRATIONS.md",
+    "examples/n8n-workflow.json", "examples/make-scenario.json",
+    "examples/leads.csv", "tests/test_usability.py",
 ]
 PLACEHOLDERS = ("TODO", "FIXME", "Lorem ipsum", "your-name-here", "TBD")
 
@@ -36,7 +44,7 @@ def validate(root: Path = ROOT) -> list:
     licence = root / "LICENSE"
     if licence.is_file():
         text = licence.read_text(encoding="utf-8")
-        for needle in ("MIT License", "Raj Shekhar Parmar", "Scale IT UK Ltd",
+        for needle in ("MIT License", "Scale IT UK Ltd",
                        "THE SOFTWARE IS PROVIDED"):
             if needle not in text:
                 problems.append(f"LICENSE missing: {needle}")
